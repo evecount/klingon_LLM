@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klingon LLM Explainer</title>
+  <meta name="description" content="An interactive teaching explainer for transformer ideas, using Klingon sample sentences. Free preview plus a one-time unlock.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("unlock") === "kl7-4c7404") {
+          localStorage.setItem("klingonllm_unlocked", "1");
+          history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        }
+        if (localStorage.getItem("klingonllm_unlocked") === "1") {
+          document.documentElement.classList.add("unlocked");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div class="brand">Klingon <span>LLM</span> Explainer</div>
+      <div id="access-status" class="badge lock">Free preview</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="intro">
+      <p class="kicker">Interactive teaching toy</p>
+      <h1>See how a transformer can treat Klingon as structure, not a dictionary.</h1>
+      <p class="lede">
+        Gwen’s original project used Klingon (tlhIngan Hol) as a teaching test-bed:
+        rigid Object–Verb–Subject order, and words built by gluing suffixes onto a root.
+        The useful idea is distributional: a model can place a token by the company it keeps.
+      </p>
+      <div class="notice">
+        This page does not call an AI model or any API. Every demo uses on-device rules,
+        sample tables, and templates copied from the project’s toy Python script.
+        The numbers are samples for teaching, not measurements from a trained network.
+      </div>
+    </section>
+
+    <section class="card" id="free-intro">
+      <p class="kicker">Free preview · Intro</p>
+      <h2>Meaning, company, and a constructed language</h2>
+      <p>
+        In the original notes, Gwen put it simply: meaning is less important than context
+        and relationship. If the labels were Klingon, the same lesson still holds.
+        A bird-token and a ship-token can both be “flying objects,” yet they sit near
+        different neighbors.
+      </p>
+      <blockquote class="quote">
+        You shall know a word by the company it keeps.
+        <div class="caption">John Rupert Firth, as cited in the original teaching paper.</div>
+      </blockquote>
+      <p>
+        English classroom examples often follow Subject–Verb–Object order.
+        Klingon classroom examples here follow Object–Verb–Subject order, such as
+        <code>Hiq tlhutlh suvwI'</code> (“ale drinks warrior”).
+        That flip is a handy way to talk about positional information and attention,
+        without claiming that a toy script is a full language model.
+      </p>
+      <img class="comic" src="assets/alien_comic.png" alt="Illustrated comic of aliens discussing semantic space and relationships between tokens">
+      <p class="caption">Illustration from the original project. It is a teaching comic, not a research result.</p>
+    </section>
+
+    <section class="card" id="free-step">
+      <p class="kicker">Free preview · One interactive step</p>
+      <h2>Toy sub-word split: Qong → QongDaqDaq</h2>
+      <p>
+        The original Python demo walks through a handmade Byte-Pair-style split.
+        A whole-word lookup would treat <code>QongDaqDaq</code> as one rare string.
+        This toy splitter instead shows the sample pieces
+        <code>["Qong", "##Daq", "##Daq"]</code> and a gloss that shifts from sleep, to bed, to “in the bed.”
+      </p>
+      <p class="caption">Sample data from <code>klingon_transformer.py</code>. Not a trained tokenizer.</p>
+      <div class="token-row" id="bpe-tokens"></div>
+      <p><strong id="bpe-title"></strong></p>
+      <p id="bpe-body"></p>
+      <p>Current sample gloss: <span id="bpe-meaning"></span></p>
+      <div class="controls">
+        <button type="button" class="secondary" id="bpe-prev">Previous step</button>
+        <button type="button" id="bpe-next">Next step</button>
+      </div>
+      <div class="steps" id="bpe-step-list"></div>
+    </section>
+
+    <section class="locked-panel paywall-only" id="paywall">
+      <p class="kicker">Paid unlock</p>
+      <h2>Full explainer and exercises</h2>
+      <p>
+        The free preview stops after the intro and the tokenizer step.
+        Unlock the remaining sample demos: distributional neighbors, the OVS attention table,
+        a template translator, and short exercises.
+      </p>
+      <p class="price">Unlock for US$7 (one-time)</p>
+      <a class="btn" id="unlock-btn" href="https://buy.stripe.com/5kQ28sd5j79C2lEfJEefC0n">Unlock for US$7 (one-time)</a>
+      <p class="caption">After purchase, open the unlock link you receive. Access stays in this browser.</p>
+    </section>
+
+    <section class="card paid-only" id="distributional">
+      <p class="kicker">Paid · Sample demo</p>
+      <h2>Distributional neighbors for suvwI'</h2>
+      <p>
+        The toy script prints sample cosine-style scores for the warrior token.
+        Higher sample scores sit next to combat words; lower sample scores sit next to bed and city.
+        This is a teaching table, not a trained embedding.
+      </p>
+      <div id="cooccur-bars"></div>
+      <h3>Sample sentences from the original paper</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Sample Klingon (OVS)</th>
+            <th>Sample English (SVO)</th>
+            <th>Nearby words</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Hiq tlhutlh suvwI'</td><td>The warrior drinks ale.</td><td>Ale, drinks</td></tr>
+          <tr><td>betleH lo' suvwI'</td><td>The warrior uses a bat'leth.</td><td>Bat'leth, uses</td></tr>
+          <tr><td>jagh HoH suvwI'</td><td>The warrior kills the enemy.</td><td>Enemy, kills</td></tr>
+          <tr><td>may'Daq Suv suvwI'</td><td>The warrior fights in battle.</td><td>Battle, fights</td></tr>
+          <tr><td>Qapla' jatlh suvwI'</td><td>The warrior says success.</td><td>Success, says</td></tr>
+        </tbody>
+      </table>
+      <h3>Bird and ship, as a thought experiment</h3>
+      <p>
+        Gwen’s notes use two flying-object tokens: <code>boqrat</code> (bird) and <code>Duj</code> (ship).
+        In the teaching sketch, <code>boqrat</code> keeps company with tree, animal, sky, and eat,
+        while <code>Duj</code> keeps company with space, fire, metal, and destroy.
+        The point of the sketch is neighbor patterns, not a claim that a model “understands” either word.
+      </p>
+    </section>
+
+    <section class="card paid-only" id="attention">
+      <p class="kicker">Paid · Sample demo</p>
+      <h2>OVS attention table</h2>
+      <p>
+        Sequence from the toy script: <code>Hiq</code> (object), <code>tlhutlh</code> (verb), <code>suvwI'</code> (subject).
+        The sample matrix is the same 3×3 table printed by the Python demo.
+        Pick a query row to highlight it. Optional softmax is calculated in this browser from those sample scores.
+      </p>
+      <div class="controls">
+        <label>
+          Query token
+          <select id="query-select">
+            <option value="0">Hiq (object)</option>
+            <option value="1" selected>tlhutlh (verb)</option>
+            <option value="2">suvwI' (subject)</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="softmax-toggle">
+          Show on-device softmax of the sample scores
+        </label>
+      </div>
+      <table class="matrix" id="attention-table"></table>
+      <p class="caption" id="attention-note"></p>
+    </section>
+
+    <section class="card paid-only" id="templates">
+      <p class="kicker">Paid · Template translator</p>
+      <h2>OVS to English, by lookup</h2>
+      <p>
+        The original notes also sketched encoder–decoder translation: read Klingon order, then write English order.
+        This page does that with a small template table only. Type one of the sample sentences exactly.
+      </p>
+      <form id="translate-form">
+        <label for="ovs-input">Sample OVS sentence</label>
+        <div class="controls">
+          <input id="ovs-input" name="ovs" type="text" value="Hiq tlhutlh suvwI'" size="28">
+          <button type="submit">Apply template</button>
+        </div>
+      </form>
+      <p id="translate-out" class="caption">No AI translation is performed.</p>
+    </section>
+
+    <section class="card paid-only" id="exercises">
+      <p class="kicker">Paid · Exercises</p>
+      <h2>Check the sample demos</h2>
+      <form id="quiz-form">
+        <div class="exercise">
+          <p><strong>1. In these classroom examples, Klingon order is:</strong></p>
+          <label><input type="radio" name="q1" value="svo"> Subject–Verb–Object</label>
+          <label><input type="radio" name="q1" value="ovs"> Object–Verb–Subject</label>
+          <label><input type="radio" name="q1" value="vos"> Verb–Object–Subject</label>
+          <div class="result" id="q1-result"></div>
+        </div>
+        <div class="exercise">
+          <p><strong>2. The toy splitter shows QongDaqDaq as:</strong></p>
+          <label><input type="radio" name="q2" value="whole"> One unknown whole word</label>
+          <label><input type="radio" name="q2" value="split"> Qong + ##Daq + ##Daq</label>
+          <label><input type="radio" name="q2" value="letters"> One token per letter</label>
+          <div class="result" id="q2-result"></div>
+        </div>
+        <div class="exercise">
+          <p><strong>3. In the sample attention table, the verb row is written to look at:</strong></p>
+          <label><input type="radio" name="q3" value="self"> Only itself</label>
+          <label><input type="radio" name="q3" value="neighbors"> The object behind it and the subject ahead of it</label>
+          <label><input type="radio" name="q3" value="english"> English word order only</label>
+          <div class="result" id="q3-result"></div>
+        </div>
+        <div class="exercise">
+          <p><strong>4. In the sample neighbor table, suvwI' sits closer to betleH than to QongDaq because:</strong></p>
+          <label><input type="radio" name="q4" value="spelling"> The spellings look alike</label>
+          <label><input type="radio" name="q4" value="company"> The sample co-occurrence scores place it nearer combat words</label>
+          <label><input type="radio" name="q4" value="dictionary"> A built-in dictionary defines warrior</label>
+          <div class="result" id="q4-result"></div>
+        </div>
+        <div class="controls">
+          <button type="submit">Check answers</button>
+        </div>
+        <p id="quiz-score" class="result"></p>
+      </form>
+    </section>
+
+    <section class="card paid-only" id="glossary">
+      <p class="kicker">Paid · Glossary</p>
+      <h2>Terms used on this page</h2>
+      <table>
+        <thead>
+          <tr><th>Term</th><th>Classroom meaning here</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>tlhIngan Hol</td><td>The Klingon constructed language used as a teaching test-bed.</td></tr>
+          <tr><td>OVS</td><td>Object–Verb–Subject order, as in the sample sentence Hiq tlhutlh suvwI'.</td></tr>
+          <tr><td>Agglutination</td><td>Building a word by chaining prefixes or suffixes onto a root.</td></tr>
+          <tr><td>Distributional semantics</td><td>The teaching idea that tokens in similar company can be placed near each other.</td></tr>
+          <tr><td>QongDaqDaq</td><td>Sample gloss “in the bed”: Qong (sleep) + Daq (place) + Daq (in/at).</td></tr>
+          <tr><td>suvwI'</td><td>Warrior.</td></tr>
+          <tr><td>Hiq / tlhutlh</td><td>Ale / to drink.</td></tr>
+          <tr><td>boqrat / Duj</td><td>A bird or animal / a ship or vessel, used in the flying-object sketch.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Support: <a href="mailto:gwen@evecount.com">gwen@evecount.com</a></p>
+      <p>Digital product, instant access. No refunds after unlock/download.</p>
+      <p>Teaching explainer by Gwen. Sample demos run locally in the browser.</p>
+    </div>
+  </footer>
+
+  <audio id="bgm" loop preload="none">
+    <source src="assets/galaga_theme.wav" type="audio/wav">
+  </audio>
+  <button type="button" class="audio-btn secondary" id="audio-btn">Play retro theme</button>
+
+  <script src="app.js"></script>
+</body>
+</html>
